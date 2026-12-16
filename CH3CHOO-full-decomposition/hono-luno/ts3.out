@@ -1,0 +1,599 @@
+#INFO: **** input file is /cluster/data/mitradip/atmospheric/dataset/check-multi-ref/pyscf-noon/noon-pyscf.py ****
+from pyscf import gto, scf, mp, cc, mcscf, lib
+from pyscf.geomopt.geometric_solver import optimize
+import numpy as np
+import sys
+
+lib.num_threads(32)
+
+
+mol = gto.M(
+    atom=sys.argv[1],
+    basis='aug-cc-pVDZ',
+    charge=0,
+    spin=0,                # singlet
+    unit='Angstrom',
+    verbose=4
+)
+
+mf = scf.RHF(mol)
+
+mf.conv_tol = 1.0e-10
+mf.max_cycle = 100
+
+ehf = mf.kernel()
+
+if not mf.converged:
+    raise RuntimeError("Initial RHF calculation did not converge.")
+
+print(f"\nInitial RHF energy = {mf.e_tot:20.12f} Eh")
+
+
+print("\n====================================================")
+print(" CCSD AT MP2 OPTIMIZED GEOMETRY")
+print("====================================================")
+
+mycc = cc.CCSD(
+    mf,
+    frozen=3
+)
+
+mycc.conv_tol = 1.0e-9
+mycc.conv_tol_normt = 1.0e-7
+mycc.max_cycle = 100
+
+eccsd, t1, t2 = mycc.kernel()
+
+if not mycc.converged:
+    raise RuntimeError(
+        "CCSD calculation did not converge."
+    )
+
+
+# ============================================================
+# 9. T1, D1 and D2 diagnostics
+# ============================================================
+
+T1diag = mycc.get_t1_diagnostic()
+D1diag = mycc.get_d1_diagnostic()
+D2diag = mycc.get_d2_diagnostic()
+
+
+print("\n====================================================")
+print(" CCSD MULTIREFERENCE DIAGNOSTICS")
+print("====================================================")
+
+print(
+    f"RHF energy              = {mf.e_tot:20.12f} Eh"
+)
+
+print(
+    f"CCSD correlation energy = {eccsd:20.12f} Eh"
+)
+
+print(
+    f"CCSD total energy       = {mycc.e_tot:20.12f} Eh"
+)
+
+print()
+
+print(
+    f"T1 diagnostic = {T1diag:12.6f}"
+)
+
+print(
+    f"D1 diagnostic = {D1diag:12.6f}"
+)
+
+print(
+    f"D2 diagnostic = {D2diag:12.6f}"
+)
+
+
+# ============================================================
+# 10. Solve CCSD Lambda equations
+# ============================================================
+#
+# Required for a proper relaxed CCSD one-particle density
+# matrix and therefore for CCSD natural orbitals.
+#
+# ============================================================
+
+print("\n====================================================")
+print(" SOLVING CCSD LAMBDA EQUATIONS")
+print("====================================================")
+
+l1, l2 = mycc.solve_lambda()
+
+
+# ============================================================
+# 11. CCSD natural orbital occupations
+# ============================================================
+
+print("\n====================================================")
+print(" CCSD NATURAL ORBITAL OCCUPATIONS")
+print("====================================================")
+
+noons, natorbs = mcscf.addons.make_natural_orbitals(
+    mycc
+)
+
+# Sort occupations from largest to smallest
+
+idx = np.argsort(noons)[::-1]
+
+noons = noons[idx]
+natorbs = natorbs[:, idx]
+
+
+# Print all occupations
+
+print()
+print(" Orbital        Occupation")
+print("--------------------------------")
+
+for i, occ in enumerate(noons, start=1):
+
+    print(
+        f" NO {i:3d}        {occ:12.8f}"
+    )
+
+
+# ============================================================
+# 12. Print orbitals with fractional occupations
+# ============================================================
+
+print("\n====================================================")
+print(" SIGNIFICANTLY FRACTIONAL NATURAL OCCUPATIONS")
+print("====================================================")
+
+fractional_found = False
+
+for i, occ in enumerate(noons, start=1):
+
+    if 0.02 < occ < 1.98:
+
+        print(
+            f"NO {i:3d}   occupation = {occ:12.8f}"
+        )
+
+        fractional_found = True
+
+
+if not fractional_found:
+
+    print(
+        "No natural orbital occupations between 0.02 and 1.98."
+    )
+
+
+# ============================================================
+# 13. Identify HONO and LUNO approximately
+# ============================================================
+#
+# For a closed-shell system:
+#
+#   HONO = highest occupied natural orbital
+#   LUNO = lowest unoccupied natural orbital
+#
+# Identify the occupation boundary around n = 1.
+#
+# ============================================================
+
+occupied = np.where(noons > 1.0)[0]
+virtual = np.where(noons <= 1.0)[0]
+
+if len(occupied) > 0 and len(virtual) > 0:
+
+    ihono = occupied[-1]
+    iluno = virtual[0]
+
+    print("\n====================================================")
+    print(" FRONTIER NATURAL ORBITAL OCCUPATIONS")
+    print("====================================================")
+
+    print(
+        f"HONO : NO {ihono + 1:3d}   "
+        f"occupation = {noons[ihono]:12.8f}"
+    )
+
+    print(
+        f"LUNO : NO {iluno + 1:3d}   "
+        f"occupation = {noons[iluno]:12.8f}"
+    )
+
+
+# ============================================================
+# 14. Final summary
+# ============================================================
+
+print("\n====================================================")
+print(" FINAL SUMMARY")
+print("====================================================")
+
+print(
+    f"MP2 optimized structure: H2COO_MP2_opt.xyz"
+)
+
+print()
+
+print(
+    f"T1 = {T1diag:.6f}"
+)
+
+print(
+    f"D1 = {D1diag:.6f}"
+)
+
+print(
+    f"D2 = {D2diag:.6f}"
+)
+
+if len(occupied) > 0 and len(virtual) > 0:
+
+    print(
+        f"HOMO occupation = {noons[ihono]:.8f}"
+    )
+
+    print(
+        f"LUMO occupation = {noons[iluno]:.8f}"
+    )
+
+print("====================================================")
+
+
+
+
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='node15', release='5.14.0-687.42.1.el9_8.x86_64', version='#1 SMP PREEMPT_DYNAMIC Wed Aug 26 12:55:43 UTC 2026', machine='x86_64')  Threads 32
+Python 3.14.8 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:26:14) [GCC 14.3.0]
+numpy 2.5.4  scipy 1.18.1  h5py 3.16.0
+Date: Fri Nov  6 18:03:43 2026
+PySCF version 2.14.0
+PySCF path  /cluster/home/mitradip/anaconda3/envs/pyscf/lib/python3.14/site-packages/pyscf
+
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 8
+[INPUT] num. electrons = 32
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = Angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 C      0.184569000000  -0.443564000000   1.227392000000 AA    0.348784861085  -0.838214478717   2.319434727482 Bohr   0.0
+[INPUT]  2 C      0.789603000000   0.238248000000  -0.137044000000 AA    1.492133417135   0.450223469725  -0.258975627015 Bohr   0.0
+[INPUT]  3 O      0.630250000000  -0.525607000000  -1.160387000000 AA    1.190999890007  -0.993253279154  -2.192813628506 Bohr   0.0
+[INPUT]  4 O      1.663249000000   1.144548000000   0.132426000000 AA    3.143085086957   2.162882256419   0.250248871772 Bohr   0.0
+[INPUT]  5 H      0.061551000000   0.318278000000   1.988976000000 AA    0.116314532693   0.601458251474   3.758619908333 Bohr   0.0
+[INPUT]  6 H     -0.733928000000  -0.969776000000   0.992948000000 AA   -1.386922915150  -1.832611042176   1.876399775935 Bohr   0.0
+[INPUT]  7 H      0.974484000000  -1.138844000000   1.495854000000 AA    1.841507872771  -2.152103258604   2.826754382335 Bohr   0.0
+[INPUT]  8 H     -0.201963000000   0.809119000000  -0.079160000000 AA   -0.381654757296   1.529013312182  -0.149590720021 Bohr   0.0
+
+nuclear repulsion = 118.875433663545
+number of shells = 52
+number of NR pGTOs = 184
+number of NR cGTOs = 128
+basis = aug-cc-pVDZ
+ecp = {}
+CPU time:         6.38
+
+
+******** <class 'pyscf.scf.hf.RHF'> ********
+method = RHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-10
+SCF conv_tol_grad = None
+SCF max_cycles = 100
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /tmp/tmprvgnjrgn
+max_memory 4000 MB (current use 124 MB)
+Set gradient conv threshold to 1e-05
+Initial guess from minao.
+init E= -228.168216097871
+  HOMO = -0.351002306347403  LUMO = -0.176642914903036  gap/eV = 4.74456
+cycle= 1 E= -227.371528604316  delta_E= 0.797  |g|= 0.988  |ddm|=  3.2
+  HOMO = -0.353754053370108  LUMO = -0.118746136513138  gap/eV = 6.39489
+cycle= 2 E= -227.467500316096  delta_E= -0.096  |g|= 0.872  |ddm|= 1.48
+  HOMO = -0.42779723272283  LUMO = -0.0785644155392404  gap/eV = 9.50311
+cycle= 3 E= -227.608548984111  delta_E= -0.141  |g|= 0.0637  |ddm|= 0.681
+  HOMO = -0.411033584731887  LUMO = -0.054158144806939  gap/eV = 9.71108
+cycle= 4 E= -227.611211665575  delta_E= -0.00266  |g|= 0.0267  |ddm|= 0.134
+  HOMO = -0.412711136160581  LUMO = -0.0561001805751262  gap/eV = 9.70388
+cycle= 5 E= -227.611722034959  delta_E= -0.00051  |g|= 0.0115  |ddm|= 0.0503
+  HOMO = -0.408976813353648  LUMO = -0.0547996650199938  gap/eV = 9.63765
+cycle= 6 E= -227.611848491531  delta_E= -0.000126  |g|= 0.00477  |ddm|= 0.0323
+  HOMO = -0.409013590998653  LUMO = -0.0546884292315246  gap/eV = 9.64168
+cycle= 7 E= -227.611862583287  delta_E= -1.41e-05  |g|= 0.00204  |ddm|= 0.0111
+  HOMO = -0.409017983100123  LUMO = -0.0546785015076967  gap/eV = 9.64207
+cycle= 8 E= -227.611863997348  delta_E= -1.41e-06  |g|= 0.000923  |ddm|= 0.00302
+  HOMO = -0.408973581654745  LUMO = -0.0546638098991146  gap/eV = 9.64126
+cycle= 9 E= -227.611864325602  delta_E= -3.28e-07  |g|= 0.000161  |ddm|= 0.00164
+  HOMO = -0.408970653633788  LUMO = -0.0546667297519479  gap/eV = 9.64110
+cycle= 10 E= -227.611864344966  delta_E= -1.94e-08  |g|= 5.27e-05  |ddm|= 0.00041
+  HOMO = -0.408973184611016  LUMO = -0.054673906099751  gap/eV = 9.64097
+cycle= 11 E= -227.611864348122  delta_E= -3.16e-09  |g|= 2.82e-05  |ddm|= 0.000128
+  HOMO = -0.408970480357624  LUMO = -0.0546717894077426  gap/eV = 9.64096
+cycle= 12 E= -227.611864349633  delta_E= -1.51e-09  |g|= 2.18e-05  |ddm|= 8.59e-05
+  HOMO = -0.40896870800654  LUMO = -0.0546714004409594  gap/eV = 9.64092
+cycle= 13 E= -227.611864350835  delta_E= -1.2e-09  |g|= 1.18e-05  |ddm|= 0.000101
+  HOMO = -0.408967597139005  LUMO = -0.0546711174119991  gap/eV = 9.64090
+cycle= 14 E= -227.611864351347  delta_E= -5.12e-10  |g|= 4.73e-06  |ddm|= 9.5e-05
+  HOMO = -0.408966553302127  LUMO = -0.0546704480212572  gap/eV = 9.64089
+cycle= 15 E= -227.611864351395  delta_E= -4.82e-11  |g|= 1.88e-06  |ddm|= 2.85e-05
+  HOMO = -0.40896705425841  LUMO = -0.0546708026455827  gap/eV = 9.64089
+Extra cycle  E= -227.611864351398  delta_E= -2.96e-12  |g|= 1.16e-06  |ddm|= 3.45e-06
+converged SCF energy = -227.611864351398
+
+Initial RHF energy =    -227.611864351398 Eh
+
+====================================================
+ CCSD AT MP2 OPTIMIZED GEOMETRY
+====================================================
+
+******** <class 'pyscf.cc.ccsd.CCSD'> ********
+CC2 = 0
+CCSD nocc = 13, nmo = 125
+frozen orbitals 3
+max_cycle = 100
+direct = 0
+conv_tol = 1e-09
+conv_tol_normt = 1e-07
+diis_space = 6
+diis_start_cycle = 0
+diis_start_energy_diff = 1e+09
+max_memory 4000 MB (current use 567 MB)
+Init t2, MP2 energy = -228.362537552828  E_corr(MP2) -0.750673201430098
+Init E_corr(CCSD) = -0.750673201430934
+cycle = 1  E_corr(CCSD) = -0.711312966840724  dE = 0.0393602346  norm(t1,t2) = 0.116002
+cycle = 2  E_corr(CCSD) = -0.754387499385433  dE = -0.0430745325  norm(t1,t2) = 0.0668514
+cycle = 3  E_corr(CCSD) = -0.746704654449685  dE = 0.00768284494  norm(t1,t2) = 0.0389166
+cycle = 4  E_corr(CCSD) = -0.750861211969716  dE = -0.00415655752  norm(t1,t2) = 0.0124833
+cycle = 5  E_corr(CCSD) = -0.75202461531728  dE = -0.00116340335  norm(t1,t2) = 0.00457849
+cycle = 6  E_corr(CCSD) = -0.75156917607913  dE = 0.000455439238  norm(t1,t2) = 0.00207179
+cycle = 7  E_corr(CCSD) = -0.751425400932863  dE = 0.000143775146  norm(t1,t2) = 0.00100643
+cycle = 8  E_corr(CCSD) = -0.751505804989354  dE = -8.04040565e-05  norm(t1,t2) = 0.000685891
+cycle = 9  E_corr(CCSD) = -0.751556331082013  dE = -5.05260927e-05  norm(t1,t2) = 0.000524246
+cycle = 10  E_corr(CCSD) = -0.751532730050461  dE = 2.36010316e-05  norm(t1,t2) = 0.000333228
+cycle = 11  E_corr(CCSD) = -0.751536517730876  dE = -3.78768042e-06  norm(t1,t2) = 0.000210271
+cycle = 12  E_corr(CCSD) = -0.751520583547743  dE = 1.59341831e-05  norm(t1,t2) = 0.000103056
+cycle = 13  E_corr(CCSD) = -0.751522223725593  dE = -1.64017785e-06  norm(t1,t2) = 4.07261e-05
+cycle = 14  E_corr(CCSD) = -0.751523697841658  dE = -1.47411606e-06  norm(t1,t2) = 1.80314e-05
+cycle = 15  E_corr(CCSD) = -0.751523090280291  dE = 6.07561367e-07  norm(t1,t2) = 1.06664e-05
+cycle = 16  E_corr(CCSD) = -0.751523337884091  dE = -2.47603799e-07  norm(t1,t2) = 4.60896e-06
+cycle = 17  E_corr(CCSD) = -0.751523405767981  dE = -6.78838907e-08  norm(t1,t2) = 2.51279e-06
+cycle = 18  E_corr(CCSD) = -0.751523454512726  dE = -4.87447446e-08  norm(t1,t2) = 1.55823e-06
+cycle = 19  E_corr(CCSD) = -0.751523521322442  dE = -6.68097163e-08  norm(t1,t2) = 1.07422e-06
+cycle = 20  E_corr(CCSD) = -0.751523524309577  dE = -2.98713521e-09  norm(t1,t2) = 7.38486e-07
+cycle = 21  E_corr(CCSD) = -0.751523523796479  dE = 5.1309812e-10  norm(t1,t2) = 4.63087e-07
+cycle = 22  E_corr(CCSD) = -0.751523514973246  dE = 8.82323326e-09  norm(t1,t2) = 3.03807e-07
+cycle = 23  E_corr(CCSD) = -0.751523508904806  dE = 6.06844031e-09  norm(t1,t2) = 2.32975e-07
+cycle = 24  E_corr(CCSD) = -0.751523507486394  dE = 1.41841161e-09  norm(t1,t2) = 2.04725e-07
+cycle = 25  E_corr(CCSD) = -0.751523499387447  dE = 8.09894674e-09  norm(t1,t2) = 1.92689e-07
+cycle = 26  E_corr(CCSD) = -0.751523503508273  dE = -4.12082513e-09  norm(t1,t2) = 1.5623e-07
+cycle = 27  E_corr(CCSD) = -0.751523502818858  dE = 6.89414414e-10  norm(t1,t2) = 1.5048e-07
+cycle = 28  E_corr(CCSD) = -0.751523502438408  dE = 3.80449894e-10  norm(t1,t2) = 1.37496e-07
+cycle = 29  E_corr(CCSD) = -0.751523501573846  dE = 8.64561867e-10  norm(t1,t2) = 1.19538e-07
+cycle = 30  E_corr(CCSD) = -0.75152350192331  dE = -3.49463791e-10  norm(t1,t2) = 9.97102e-08
+CCSD converged
+E(CCSD) = -228.3633878533216  E_corr = -0.7515235019233102
+
+====================================================
+ CCSD MULTIREFERENCE DIAGNOSTICS
+====================================================
+RHF energy              =    -227.611864351398 Eh
+CCSD correlation energy =      -0.751523501923 Eh
+CCSD total energy       =    -228.363387853322 Eh
+
+T1 diagnostic =     0.022934
+D1 diagnostic =     0.089485
+D2 diagnostic =     0.279627
+
+====================================================
+ SOLVING CCSD LAMBDA EQUATIONS
+====================================================
+cycle = 1  norm(lambda1,lambda2) = 0.0489988
+cycle = 2  norm(lambda1,lambda2) = 0.00986429
+cycle = 3  norm(lambda1,lambda2) = 0.00689431
+cycle = 4  norm(lambda1,lambda2) = 0.00344268
+cycle = 5  norm(lambda1,lambda2) = 0.00146283
+cycle = 6  norm(lambda1,lambda2) = 0.000705827
+cycle = 7  norm(lambda1,lambda2) = 0.000394121
+cycle = 8  norm(lambda1,lambda2) = 0.000278994
+cycle = 9  norm(lambda1,lambda2) = 0.000221424
+cycle = 10  norm(lambda1,lambda2) = 0.000127001
+cycle = 11  norm(lambda1,lambda2) = 7.585e-05
+cycle = 12  norm(lambda1,lambda2) = 2.99913e-05
+cycle = 13  norm(lambda1,lambda2) = 1.74597e-05
+cycle = 14  norm(lambda1,lambda2) = 5.71318e-06
+cycle = 15  norm(lambda1,lambda2) = 2.51585e-06
+cycle = 16  norm(lambda1,lambda2) = 1.46839e-06
+cycle = 17  norm(lambda1,lambda2) = 9.09744e-07
+cycle = 18  norm(lambda1,lambda2) = 6.0976e-07
+cycle = 19  norm(lambda1,lambda2) = 2.95821e-07
+cycle = 20  norm(lambda1,lambda2) = 1.72495e-07
+cycle = 21  norm(lambda1,lambda2) = 1.22178e-07
+cycle = 22  norm(lambda1,lambda2) = 1.03292e-07
+cycle = 23  norm(lambda1,lambda2) = 9.58975e-08
+
+====================================================
+ CCSD NATURAL ORBITAL OCCUPATIONS
+====================================================
+
+ Orbital        Occupation
+--------------------------------
+ NO   1          2.00000000
+ NO   2          2.00000000
+ NO   3          2.00000000
+ NO   4          1.99979187
+ NO   5          1.98319847
+ NO   6          1.98160999
+ NO   7          1.97404584
+ NO   8          1.96678883
+ NO   9          1.96610718
+ NO  10          1.96397428
+ NO  11          1.96002150
+ NO  12          1.95884655
+ NO  13          1.95611336
+ NO  14          1.95025568
+ NO  15          1.94056360
+ NO  16          1.86327662
+ NO  17          0.14929696
+ NO  18          0.03772700
+ NO  19          0.03172295
+ NO  20          0.03019239
+ NO  21          0.02223615
+ NO  22          0.02144182
+ NO  23          0.01939024
+ NO  24          0.01866404
+ NO  25          0.01655408
+ NO  26          0.01426363
+ NO  27          0.01340742
+ NO  28          0.01190441
+ NO  29          0.01132858
+ NO  30          0.00967762
+ NO  31          0.00833829
+ NO  32          0.00794463
+ NO  33          0.00782362
+ NO  34          0.00746668
+ NO  35          0.00681981
+ NO  36          0.00672964
+ NO  37          0.00570889
+ NO  38          0.00551704
+ NO  39          0.00537632
+ NO  40          0.00535019
+ NO  41          0.00509477
+ NO  42          0.00488933
+ NO  43          0.00463647
+ NO  44          0.00457473
+ NO  45          0.00395192
+ NO  46          0.00268002
+ NO  47          0.00237262
+ NO  48          0.00197571
+ NO  49          0.00190961
+ NO  50          0.00170344
+ NO  51          0.00169261
+ NO  52          0.00165806
+ NO  53          0.00150973
+ NO  54          0.00149482
+ NO  55          0.00145698
+ NO  56          0.00139920
+ NO  57          0.00119508
+ NO  58          0.00108334
+ NO  59          0.00099855
+ NO  60          0.00095809
+ NO  61          0.00085724
+ NO  62          0.00081026
+ NO  63          0.00068146
+ NO  64          0.00068053
+ NO  65          0.00064644
+ NO  66          0.00059371
+ NO  67          0.00056740
+ NO  68          0.00052062
+ NO  69          0.00048066
+ NO  70          0.00047510
+ NO  71          0.00043779
+ NO  72          0.00041073
+ NO  73          0.00038964
+ NO  74          0.00037852
+ NO  75          0.00036459
+ NO  76          0.00035530
+ NO  77          0.00033615
+ NO  78          0.00033098
+ NO  79          0.00031017
+ NO  80          0.00030444
+ NO  81          0.00028965
+ NO  82          0.00027526
+ NO  83          0.00026703
+ NO  84          0.00024927
+ NO  85          0.00023948
+ NO  86          0.00021077
+ NO  87          0.00019859
+ NO  88          0.00015404
+ NO  89          0.00012899
+ NO  90          0.00012334
+ NO  91          0.00010928
+ NO  92          0.00010316
+ NO  93          0.00009865
+ NO  94          0.00009848
+ NO  95          0.00008366
+ NO  96          0.00008055
+ NO  97          0.00007796
+ NO  98          0.00006982
+ NO  99          0.00006033
+ NO 100          0.00005879
+ NO 101          0.00004625
+ NO 102          0.00004563
+ NO 103          0.00004394
+ NO 104          0.00003546
+ NO 105          0.00002813
+ NO 106          0.00002449
+ NO 107          0.00002426
+ NO 108          0.00001866
+ NO 109          0.00001803
+ NO 110          0.00001384
+ NO 111          0.00001259
+ NO 112          0.00001007
+ NO 113          0.00000888
+ NO 114          0.00000872
+ NO 115          0.00000770
+ NO 116          0.00000712
+ NO 117          0.00000597
+ NO 118          0.00000514
+ NO 119          0.00000401
+ NO 120          0.00000327
+ NO 121          0.00000244
+ NO 122          0.00000181
+ NO 123          0.00000167
+ NO 124          0.00000114
+ NO 125          0.00000029
+ NO 126          0.00000024
+ NO 127          0.00000010
+ NO 128          0.00000006
+
+====================================================
+ SIGNIFICANTLY FRACTIONAL NATURAL OCCUPATIONS
+====================================================
+NO   7   occupation =   1.97404584
+NO   8   occupation =   1.96678883
+NO   9   occupation =   1.96610718
+NO  10   occupation =   1.96397428
+NO  11   occupation =   1.96002150
+NO  12   occupation =   1.95884655
+NO  13   occupation =   1.95611336
+NO  14   occupation =   1.95025568
+NO  15   occupation =   1.94056360
+NO  16   occupation =   1.86327662
+NO  17   occupation =   0.14929696
+NO  18   occupation =   0.03772700
+NO  19   occupation =   0.03172295
+NO  20   occupation =   0.03019239
+NO  21   occupation =   0.02223615
+NO  22   occupation =   0.02144182
+
+====================================================
+ FRONTIER NATURAL ORBITAL OCCUPATIONS
+====================================================
+HONO : NO  16   occupation =   1.86327662
+LUNO : NO  17   occupation =   0.14929696
+
+====================================================
+ FINAL SUMMARY
+====================================================
+MP2 optimized structure: H2COO_MP2_opt.xyz
+
+T1 = 0.022934
+D1 = 0.089485
+D2 = 0.279627
+HOMO occupation = 1.86327662
+LUMO occupation = 0.14929696
+====================================================

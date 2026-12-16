@@ -1,0 +1,456 @@
+
+ Working directory              : /scratch/mitradip/jobs/tmp.5911040/molpro.QOeAz9hbbz/
+ Global scratch directory       : /scratch/mitradip/jobs/tmp.5911040/molpro.QOeAz9hbbz/
+ Wavefunction directory         : /scratch/mitradip/jobs/tmp.5911040/
+ Main file repository           : /scratch/mitradip/jobs/tmp.5911040/
+
+ id        : meuwlygroup
+
+ Nodes     nprocs
+ node01      16
+ GA implementation: MPI file
+ GA implementation (serial work in mppx): MPI file
+
+ Using customized tuning parameters: mindgm=1; mindgv=20; mindgc=4; mindgr=1; noblas=0; minvec=7
+ default implementation of scratch files=sf  
+
+
+ Variables initialized (1042), CPU time= 0.01 sec
+ symmetry,nosym
+ wf,charge=0,spin=0
+ basis=avtz
+ geometry={
+                 C      1.454114    0.484235    0.076467
+                 C     -1.076287   -0.471992    0.144271
+                 O     -1.581621    0.544394   -0.084082
+                 O      0.718568   -0.700309   -0.206207
+                 H      1.905977    0.850863   -0.844819
+                 H      0.801572    1.274302    0.467932
+                 H      2.239209    0.276148    0.802958
+                 H     -0.309293   -1.227452    0.571813
+ }
+ 
+ rhf
+ mp2
+ force;varsav
+ 
+ mp2energy = energy
+ dipolex   = dmx*TODEBYE
+ dipoley   = dmy*TODEBYE
+ dipolez   = dmz*TODEBYE
+ forcex    = -gradx
+ forcey    = -grady
+ forcez    = -gradz
+ show[1,f30.16],mp2energy
+ show[3,F30.16],dipolex,dipoley,dipolez
+ table,forcex,forcey,forcez
+ digits,16,16,16
+ Commands initialized (847), CPU time= 0.01 sec, 718 directives.
+ Default parameters read. Elapsed time= 0.11 sec
+
+ Checking input...
+ Passed
+1
+
+
+                                         ***  PROGRAM SYSTEM MOLPRO  ***
+                                       Copyright, TTI GmbH Stuttgart, 2015
+                                    Version 2024.1 linked Wed Jan 31 11:42:09 2024
+
+
+ **********************************************************************************************************************************
+ LABEL *                                                                                                                                                                 
+  (16 PROC) 64 bit mpp version                                                           DATE: 05-Aug-26          TIME: 17:37:45  
+ **********************************************************************************************************************************
+
+ SHA1:             675817fde4514a4a933b69e420913a90cee4ef91
+ **********************************************************************************************************************************
+
+ Memory per process:       124 MW
+ Total memory per node:   1984 MW
+
+ GA preallocation disabled
+ GA check disabled
+
+ Variable memory set to 124.0 MW
+
+ SETTING BASIS          =    AVTZ
+ ZSYMEL=NOSYM
+
+
+ Geometry recognized as XYZ
+
+
+
+ Recomputing integrals since basis changed
+
+
+ Using spherical harmonics
+
+ Library entry C      S aug-cc-pVTZ          selected for orbital group  1
+ Library entry C      P aug-cc-pVTZ          selected for orbital group  1
+ Library entry C      D aug-cc-pVTZ          selected for orbital group  1
+ Library entry C      F aug-cc-pVTZ          selected for orbital group  1
+ Library entry O      S aug-cc-pVTZ          selected for orbital group  2
+ Library entry O      P aug-cc-pVTZ          selected for orbital group  2
+ Library entry O      D aug-cc-pVTZ          selected for orbital group  2
+ Library entry O      F aug-cc-pVTZ          selected for orbital group  2
+ Library entry H      S aug-cc-pVTZ          selected for orbital group  3
+ Library entry H      P aug-cc-pVTZ          selected for orbital group  3
+ Library entry H      D aug-cc-pVTZ          selected for orbital group  3
+
+
+ PROGRAM * SEWARD (Integral evaluation for generally contracted gaussian basis sets)     Author: Roland Lindh, 1990
+
+ Geometry written to block  1 of record 700
+
+
+ Point group  C1  
+
+
+
+ ATOMIC COORDINATES
+
+ NR  ATOM    CHARGE       X              Y              Z
+
+   1  C       6.00    2.747877214    0.915071530    0.144501688
+   2  C       6.00   -2.033887661   -0.891935613    0.272632678
+   3  O       8.00   -2.988830523    1.028755564   -0.158891952
+   4  O       8.00    1.357896722   -1.323392213   -0.389674755
+   5  H       1.00    3.601774530    1.607898040   -1.596476535
+   6  H       1.00    1.514751549    2.408081780    0.884263325
+   7  H       1.00    4.231491746    0.521844090    1.517370710
+   8  H       1.00   -0.584479062   -2.319548111    1.080569965
+
+ Bond lengths in Bohr (Angstrom)
+
+ 1-4  2.688514491  1-5  2.059163512  1-6  2.072902745  1-7  2.059249681  2-3  2.187963430
+     ( 1.422700600)     ( 1.089662404)     ( 1.096932893)     ( 1.089708003)     ( 1.157820386)
+
+ 2-4  3.482672427  2-8  2.188978162
+     ( 1.842950882)     ( 1.158357358)
+
+ Bond angles
+
+  1-4-2  111.25879668   3-2-4  119.75609152   3-2-8  159.11567162   4-1-5  109.05915278
+
+  4-1-6  111.28656333   4-1-7  110.24016620   4-2-8   49.04510183   5-1-6  107.82299114
+
+  5-1-7  109.21738932   6-1-7  109.15980668
+
+ NUCLEAR CHARGE:                   32
+ NUMBER OF PRIMITIVE AOS:         376
+ NUMBER OF SYMMETRY AOS:          332
+ NUMBER OF CONTRACTIONS:          276   (  276A   )
+ NUMBER OF INNER CORE ORBITALS:     0   (    0A   )
+ NUMBER OF OUTER CORE ORBITALS:     4   (    4A   )
+ NUMBER OF VALENCE ORBITALS:       20   (   20A   )
+
+
+ NUCLEAR REPULSION ENERGY  114.08121360
+
+
+ Eigenvalues of metric
+
+         1 0.519E-04 0.632E-04 0.674E-04 0.846E-04 0.195E-03 0.226E-03 0.430E-03 0.469E-03
+
+
+ Contracted 2-electron integrals neglected if value below      1.0D-11
+ AO integral compression algorithm  1   Integral accuracy      1.0D-11
+
+     3234.857 MB (compressed) written to integral file ( 49.2%)
+
+     Node minimum: 185.598 MB, node maximum: 227.541 MB
+
+
+ NUMBER OF SORTED TWO-ELECTRON INTEGRALS:   45677680.     BUFFER LENGTH:  32768
+ NUMBER OF SEGMENTS:   3  SEGMENT LENGTH:   15983856      RECORD LENGTH: 524288
+
+ Memory used in sort:      16.54 MW
+
+ SORT1 READ   821411795. AND WROTE    44382362. INTEGRALS IN    129 RECORDS. CPU TIME:   118.64 SEC, REAL TIME:   130.33 SEC
+ SORT2 READ   710493748. AND WROTE   730632651. INTEGRALS IN  11952 RECORDS. CPU TIME:     3.35 SEC, REAL TIME:    41.67 SEC
+
+ Node minimum:    45646623.  Node maximum:    45682460. integrals
+
+ OPERATOR DM      FOR CENTER  0  COORDINATES:    0.000000    0.000000    0.000000
+
+
+ **********************************************************************************************************************************
+ DATASETS  * FILE   NREC   LENGTH (MB)   RECORD NAMES
+              1      18       31.41       500      610      700      900      950      970     1000      129      960     1100   
+                                          VAR    BASINP    GEOM    SYMINP    ZMAT    AOBASIS   BASIS     P2S    ABASIS      S 
+                                         1400     1410     1200     1210     1080     1600     1650     1700   
+                                           T        V       H0       H01     AOSYM     SMH    MOLCAS    OPER   
+
+ PROGRAMS   *        TOTAL       INT
+ CPU TIMES  *       124.13    123.92
+ REAL TIME  *       205.31 SEC
+ DISK USED  *        31.91 MB (local),       11.42 GB (total)
+ GA USED    *         0.00 MB       (max)       0.00 MB       (current)
+ **********************************************************************************************************************************
+
+
+ Program * Restricted Hartree-Fock
+
+ Orbital guess generated from atomic densities. Full valence occupancy:   24
+
+ Initial occupancy:  16
+
+ NELEC=   32   SYM=1   MS2= 0   THRE=1.0D-08   THRD=1.0D-06   THRG=1.0D-06  HFMA2=F  DIIS_START=2   DIIS_MAX=10   DIIS_INCORE=F
+
+ Level shifts:    0.00 (CLOSED)    0.00 (OPEN)    0.30 (GAP_MIN)
+
+ ITER           ETOT              DE          GRAD        DDIFF     DIIS  NEXP   TIME(IT)  TIME(TOT)  DIAG
+   1     -227.63713062    -227.63713062     0.00D+00     0.39D-01     0     0       0.26      0.48    start
+   2     -227.68010950      -0.04297888     0.50D-02     0.59D-02     1     0       0.23      0.71    diag
+   3     -227.73079326      -0.05068376     0.41D-02     0.26D-02     2     0       0.24      0.95    diag
+   4     -227.73216919      -0.00137594     0.51D-03     0.53D-03     3     0       0.24      1.19    diag
+   5     -227.73238649      -0.00021730     0.20D-03     0.20D-03     4     0       0.24      1.43    diag
+   6     -227.73243581      -0.00004932     0.93D-04     0.80D-04     5     0       0.24      1.67    diag
+   7     -227.73245091      -0.00001510     0.31D-04     0.52D-04     6     0       0.24      1.91    diag
+   8     -227.73245333      -0.00000242     0.12D-04     0.23D-04     7     0       0.23      2.14    fixocc
+   9     -227.73245356      -0.00000023     0.36D-05     0.76D-05     8     0       0.24      2.38    diag
+  10     -227.73245358      -0.00000003     0.12D-05     0.23D-05     9     0       0.25      2.63    diag/orth
+  11     -227.73245359      -0.00000000     0.50D-06     0.92D-06     9     0       0.25      2.88    diag
+  12     -227.73245359      -0.00000000     0.24D-06     0.27D-06     0     0       0.24      3.12    diag
+
+ Final occupancy:  16
+
+ !RHF STATE 1.1 Energy               -227.732453587115
+  RHF One-electron energy            -537.455365728291
+  RHF Two-electron energy             195.641698544532
+  RHF Kinetic energy                  227.299265902217
+  RHF Nuclear energy                  114.081213596644
+  RHF Virial quotient                  -1.001905803273
+
+ !RHF STATE 1.1 Dipole moment          -0.28338712    -0.08347610     0.54410946
+ Dipole moment /Debye                  -0.72029821    -0.21217507     1.38298831
+
+ Orbital energies:
+
+           1.1          2.1          3.1          4.1          5.1          6.1          7.1          8.1          9.1         10.1
+    -20.666649   -20.536749   -11.425528   -11.261087    -1.510499    -1.311966    -0.934419    -0.836596    -0.749734    -0.672751
+
+          11.1         12.1         13.1         14.1         15.1         16.1         17.1         18.1
+     -0.639056    -0.599771    -0.579133    -0.532746    -0.431710    -0.397573     0.030745     0.041791
+
+
+ HOMO     16.1    -0.397573 =     -10.8185eV
+ LUMO     17.1     0.030745 =       0.8366eV
+ LUMO-HOMO         0.428319 =      11.6551eV
+
+ Orbitals saved in record  2100.2
+
+
+ **********************************************************************************************************************************
+ DATASETS  * FILE   NREC   LENGTH (MB)   RECORD NAMES
+              1      18       31.41       500      610      700      900      950      970     1000      129      960     1100   
+                                          VAR    BASINP    GEOM    SYMINP    ZMAT    AOBASIS   BASIS     P2S    ABASIS      S 
+                                         1400     1410     1200     1210     1080     1600     1650     1700   
+                                           T        V       H0       H01     AOSYM     SMH    MOLCAS    OPER   
+
+              2       4        1.70       700     1000      520     2100   
+                                         GEOM     BASIS   MCVARS     RHF  
+
+ PROGRAMS   *        TOTAL   RHF-SCF       INT
+ CPU TIMES  *       127.30      3.15    123.92
+ REAL TIME  *       209.11 SEC
+ DISK USED  *        38.46 MB (local),       11.52 GB (total)
+ GA USED    *         0.00 MB       (max)       0.00 MB       (current)
+ **********************************************************************************************************************************
+
+
+ PROGRAM * MP2 (Closed-shell)     Authors: C. Hampel, H.-J. Werner, 1991, M. Deegan, P.J. Knowles, 1992
+
+
+ Convergence thresholds:  THRVAR = 1.00D-12  THRDEN = 1.00D-08
+
+ Number of core orbitals:           4 (   4 )
+ Number of closed-shell orbitals:  12 (  12 )
+ Number of external orbitals:     260 ( 260 )
+
+ Molecular orbitals read from record     2100.2  Type=RHF/CANONICAL  
+
+ Number of N-1 electron functions:              12
+ Number of N-2 electron functions:              78
+ Number of singly external CSFs:              3120
+ Number of doubly external CSFs:           4868760
+ Total number of CSFs:                     4871881
+
+ Length of J-op  integral file:               0.00 MB
+ Length of K-op  integral file:               5.23 MB
+
+ Integral transformation finished. Total CPU:   9.69 sec, npass=  1  Memory used:  11.53 MW
+
+ Memory needed for MP2:                      0.37 MW
+
+ SCS-MP2 correlation energy:           -0.837269819867   (PS=  1.200000  PT=  0.333333)
+ SCS-MP2 total energy:               -228.569723406983
+
+
+  Reference energy                   -227.732453587116
+  MP2 singlet pair energy              -0.531764299600
+  MP2 triplet pair energy              -0.320066775557
+  MP2 correlation energy               -0.851831075157
+
+ !MP2 total energy                   -228.584284662274
+
+ KEXT needed  1 integral passes. Memory used:  12.62 MW  CPU time:      3.04 sec
+
+
+ Starting Coupled-perturbed Hartree-Fock, convergence threshold= 1.0D-06
+
+ ITER   MIC  DIIS      VAR         VARC       CPU
+   1     0     1    0.98D-01    0.32D-02     0.20
+   2     8     2    0.78D-03    0.55D-03     0.55
+   3     4     3    0.88D-04    0.16D-04     0.81
+   4     5     4    0.41D-05    0.95D-06     1.10
+   5     3     5    0.44D-06    0.29D-07     1.35
+
+ CPHF convergence reached in  5 macroiterations and   20 microiterations.   Accuracy: 4.4018D-07
+
+ CPHF solution written to record  4100.2
+
+ Dipole moments (unrelaxed):           -0.24667383    -0.04089978     0.51057218
+ Orbital relaxation contribution:       0.17922865     0.18057166    -0.08488592
+ !MP2 STATE 1.1 Dipole moment          -0.06744517     0.13967187     0.42568626
+ Dipole moment /Debye                  -0.17142853     0.35501049     1.08198655
+
+ CPU-time for density and lagrangian:                  0.32 sec
+ CPU-time for coupled-perturbed hartree-fock:          1.37 sec
+
+ MP2 gradient info saved on record         5200.1
+
+
+ **********************************************************************************************************************************
+ DATASETS  * FILE   NREC   LENGTH (MB)   RECORD NAMES
+              1      20      142.63       500      610      700      900      950      970     1000      129      960     1100   
+                                          VAR    BASINP    GEOM    SYMINP    ZMAT    AOBASIS   BASIS     P2S    ABASIS      S 
+                                         1400     1410     1200     1210     1080     1600     1650     1700     1380     5200   
+                                           T        V       H0       H01     AOSYM     SMH    MOLCAS    OPER     JKOP      MP2  
+
+              2       5        3.73       700     1000      520     2100     4100   
+                                         GEOM     BASIS   MCVARS     RHF     CPHF   
+
+ PROGRAMS   *        TOTAL       MP2   RHF-SCF       INT
+ CPU TIMES  *       145.28     17.98      3.15    123.92
+ REAL TIME  *       256.27 SEC
+ DISK USED  *       146.76 MB (local),       13.21 GB (total)
+ SF USED    *       283.20 MB
+ GA USED    *         0.00 MB       (max)       0.00 MB       (current)
+ **********************************************************************************************************************************
+
+
+ PROGRAM * ALASKA (Gradient of the energy)     Author: R. Lindh
+
+
+ MP2      Gradient info restored from record    5200.1
+
+ Number of core orbitals:           4 (   4 )
+ Number of closed-shell orbitals:  12 (  12 )
+ Number of external orbitals:     260 ( 260 )
+
+ Integral thresholds in T2TRAN:            1.0D-10 (PROD)
+
+ Available memory for Transformation: 120958439 words
+ Memory needed for incore algorithm:   11766154 words
+ Minimum memory needed:                 1989130 words
+
+ Memory used for transformation:          11.77 MW
+ Available memory for gradients:         111.19 MW
+
+ CPU for transformation:                   1.48 sec
+ CPU for integrals and gradient:           4.65 sec
+ Total CPU:                                6.45 sec
+
+ Prescreening statistics:
+ ========================
+
+ Total number of shell quadruplets:        5.46D+03
+ Number of shell quadruplets processed:    5.45D+03 ( 99.89%)
+
+ MP2 GRADIENT FOR STATE 1.1
+
+ Atom          dE/dx               dE/dy               dE/dz
+
+   1        -0.000019038         0.000005119         0.000017394
+   2        -0.000013097         0.000009215         0.000001806
+   3         0.000007622        -0.000004212        -0.000001261
+   4         0.000005056         0.000007559        -0.000002804
+   5         0.000001999         0.000000694        -0.000005688
+   6         0.000013892        -0.000013075        -0.000007919
+   7        -0.000000328         0.000003458        -0.000000908
+   8         0.000003893        -0.000008758        -0.000000620
+
+ Nuclear force contribution to virial =        -0.000038806
+
+
+ **********************************************************************************************************************************
+ DATASETS  * FILE   NREC   LENGTH (MB)   RECORD NAMES
+              1      20      142.63       500      610      700      900      950      970     1000      129      960     1100   
+                                          VAR    BASINP    GEOM    SYMINP    ZMAT    AOBASIS   BASIS     P2S    ABASIS      S 
+                                         1400     1410     1200     1210     1080     1600     1650     1700     1380     5200   
+                                           T        V       H0       H01     AOSYM     SMH    MOLCAS    OPER     JKOP      MP2  
+
+              2       6        4.03       700     1000      520     2100     4100     9001   
+                                         GEOM     BASIS   MCVARS     RHF     CPHF    DEN_MP2    
+
+ PROGRAMS   *        TOTAL     FORCE       MP2   RHF-SCF       INT
+ CPU TIMES  *       152.21      6.91     17.98      3.15    123.92
+ REAL TIME  *       263.29 SEC
+ DISK USED  *       146.77 MB (local),       13.21 GB (total)
+ SF USED    *       283.20 MB
+ GA USED    *         0.00 MB       (max)       0.00 MB       (current)
+ **********************************************************************************************************************************
+ SETTING MP2ENERGY      =      -228.58428466  AU                              
+ SETTING DIPOLEX        =        -0.17142853  DEBYE                           
+ SETTING DIPOLEY        =         0.35501049  DEBYE                           
+ SETTING DIPOLEZ        =         1.08198655  DEBYE                           
+ SETTING FORCEX(1)      =      1.9038173D-05  AU                              
+ SETTING FORCEX(2)      =      1.3096576D-05  AU                              
+ SETTING FORCEX(3)      =     -7.6216384D-06  AU                              
+ SETTING FORCEX(4)      =     -5.0564158D-06  AU                              
+ SETTING FORCEX(5)      =     -1.9988571D-06  AU                              
+ SETTING FORCEX(6)      =     -1.3892197D-05  AU                              
+ SETTING FORCEX(7)      =      3.2773981D-07  AU                              
+ SETTING FORCEX(8)      =     -3.8933809D-06  AU                              
+ SETTING FORCEY(1)      =     -5.1187521D-06  AU                              
+ SETTING FORCEY(2)      =     -9.2154122D-06  AU                              
+ SETTING FORCEY(3)      =      4.2122902D-06  AU                              
+ SETTING FORCEY(4)      =     -7.5590992D-06  AU                              
+ SETTING FORCEY(5)      =     -6.9404065D-07  AU                              
+ SETTING FORCEY(6)      =      1.3075443D-05  AU                              
+ SETTING FORCEY(7)      =     -3.4581644D-06  AU                              
+ SETTING FORCEY(8)      =      8.7577358D-06  AU                              
+ SETTING FORCEZ(1)      =     -1.7393539D-05  AU                              
+ SETTING FORCEZ(2)      =     -1.8059603D-06  AU                              
+ SETTING FORCEZ(3)      =      1.2611333D-06  AU                              
+ SETTING FORCEZ(4)      =      2.8036757D-06  AU                              
+ SETTING FORCEZ(5)      =      5.6880500D-06  AU                              
+ SETTING FORCEZ(6)      =      7.9186867D-06  AU                              
+ SETTING FORCEZ(7)      =      9.0819983D-07  AU                              
+ SETTING FORCEZ(8)      =      6.1975368D-07  AU                              
+ MP2ENERGY        =             -228.5842846622736317 AU
+ DIPOLEX          =               -0.1714285311812831 DEBYE
+ DIPOLEY          =                0.3550104887740545 DEBYE
+ DIPOLEZ          =                1.0819865487982565 DEBYE
+
+
+       FORCEX                FORCEY                FORCEZ
+     0.0000190381730247   -0.0000051187520542   -0.0000173935389020
+     0.0000130965762253   -0.0000092154121933   -0.0000018059602898
+    -0.0000076216383746    0.0000042122901522    0.0000012611332867
+    -0.0000050564157528   -0.0000075590991893    0.0000028036757058
+    -0.0000019988571101   -0.0000006940406505    0.0000056880500092
+    -0.0000138921969119    0.0000130754426046    0.0000079186866719
+     0.0000003277398113   -0.0000034581644033    0.0000009081998344
+    -0.0000038933808776    0.0000087577357508    0.0000006197536819
+                                                  
+
+ MP2/aug-cc-pVTZ energy=   -228.584284662274
+
+             MP2         RHF-SCF
+   -228.58428466   -227.73245359
+ **********************************************************************************************************************************
+ Molpro calculation terminated
